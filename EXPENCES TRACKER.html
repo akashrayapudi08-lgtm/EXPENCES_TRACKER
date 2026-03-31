@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg: #f4efe7;
+        --panel: #fffaf2;
+        --ink: #1f1e1a;
+        --muted: #6d675e;
+        --primary: #1d6f66;
+        --primary-soft: #d9eee9;
+        --accent: #ff8a3d;
+        --danger: #cc3f2e;
+        --warning: #8e5a0c;
+        --line: #e8dfd2;
+        --radius: 16px;
+        --shadow: 0 12px 28px rgba(30, 29, 25, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        background: radial-gradient(
+          circle at 15% 10%,
+          #fff 0%,
+          var(--bg) 46%,
+          #efe5d7 100%
+        );
+        color: var(--ink);
+        min-height: 100vh;
+      }
+
+      .container {
+        width: min(1160px, 94%);
+        margin: 24px auto 40px;
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1.15fr 1fr;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+
+      .hero {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(
+          115deg,
+          #1d6f66 0%,
+          #267f74 40%,
+          #2a8a7f 100%
+        );
+        color: #fff;
+        border-radius: var(--radius);
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.3rem, 1.7vw + 0.8rem, 2rem);
+        letter-spacing: 0.3px;
+      }
+
+      .hero p {
+        margin: 6px 0 0;
+        color: #e8fffb;
+        font-size: 0.92rem;
+      }
+
+      .badge {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 1.03rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      form {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        color: var(--muted);
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+
+      input,
+      select,
+      button,
+      textarea {
+        font: inherit;
+        border-radius: 10px;
+        border: 1px solid #ddd3c4;
+        padding: 10px 12px;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 82px;
+      }
+
+      button {
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        transition:
+          transform 0.14s ease,
+          opacity 0.14s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        opacity: 0.95;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .btn-secondary {
+        background: var(--primary-soft);
+        color: #0c3c36;
+      }
+
+      .btn-danger {
+        background: #ffe4df;
+        color: var(--danger);
+      }
+
+      .summary-grid {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .stat {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .stat small {
+        display: block;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .stat strong {
+        font-size: 1.15rem;
+      }
+
+      .budget-item {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .budget-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+      }
+
+      .bar {
+        height: 9px;
+        border-radius: 999px;
+        background: #ebebeb;
+        overflow: hidden;
+      }
+
+      .bar > span {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #1d6f66, #2ea18f);
+        border-radius: inherit;
+        transition: width 0.25s ease;
+      }
+
+      .bar.warning > span {
+        background: linear-gradient(90deg, #f5aa46, #e37f1f);
+      }
+
+      .bar.danger > span {
+        background: linear-gradient(90deg, #dc5b47, #ba2d1a);
+      }
+
+      .alerts {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .alert {
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 0.88rem;
+        border: 1px solid;
+      }
+
+      .alert.warning {
+        background: #fff6e7;
+        border-color: #ffd89a;
+        color: var(--warning);
+      }
+
+      .alert.danger {
+        background: #ffeceb;
+        border-color: #ffc7c2;
+        color: var(--danger);
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .filters select,
+      .filters input {
+        max-width: 170px;
+      }
+
+      .list {
+        display: grid;
+        gap: 8px;
+        max-height: 380px;
+        overflow: auto;
+        padding-right: 2px;
+      }
+
+      .expense {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .expense-meta {
+        color: var(--muted);
+        font-size: 0.83rem;
+        margin-top: 4px;
+      }
+
+      .expense-actions {
+        display: grid;
+        gap: 6px;
+        align-content: center;
+      }
+
+      .expense-amt {
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .chart-wrap {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+
+      .status-line {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      .hint {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .inline-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      @media (max-width: 980px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 620px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .filters select,
+        .filters input {
+          max-width: 100%;
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <div>
+          <h1>Smart Expense Tracker</h1>
+          <p>
+            Track daily spending, watch trends, and get budget alerts in real
+            time.
+          </p>
+        </div>
+        <div class="badge" id="syncBadge">Mode: Local</div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Firebase Settings</h2>
+        <form id="firebaseForm">
+          <div class="field">
+            <label for="fbApiKey">API Key</label>
+            <input type="text" id="fbApiKey" placeholder="AIza..." />
+          </div>
+          <div class="field">
+            <label for="fbAuthDomain">Auth Domain</label>
+            <input
+              type="text"
+              id="fbAuthDomain"
+              placeholder="your-project.firebaseapp.com"
+            />
+          </div>
+          <div class="field">
+            <label for="fbProjectId">Project ID</label>
+            <input type="text" id="fbProjectId" placeholder="your-project-id" />
+          </div>
+          <div class="field">
+            <label for="fbStorageBucket">Storage Bucket</label>
+            <input
+              type="text"
+              id="fbStorageBucket"
+              placeholder="your-project.appspot.com"
+            />
+          </div>
+          <div class="field">
+            <label for="fbMessagingSenderId">Messaging Sender ID</label>
+            <input
+              type="text"
+              id="fbMessagingSenderId"
+              placeholder="123456789012"
+            />
+          </div>
+          <div class="field">
+            <label for="fbAppId">App ID</label>
+            <input
+              type="text"
+              id="fbAppId"
+              placeholder="1:123456789012:web:abcdef123456"
+            />
+          </div>
+          <div class="field full inline-actions">
+            <button class="btn-primary" type="submit">Connect Firebase</button>
+            <button
+              class="btn-secondary"
+              id="disconnectFirebaseBtn"
+              type="button"
+            >
+              Use Local Mode
+            </button>
+          </div>
+        </form>
+        <p class="status-line" id="firebaseStatus">Firebase not connected.</p>
+        <p class="hint">
+          Tip: Get values from Firebase Console -> Project Settings -> Your apps
+          -> Web app config.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Add Expense</h2>
+        <form id="expenseForm">
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" min="0.01" step="0.01" required />
+          </div>
+
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" required />
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Health">Health</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="payment">Payment</label>
+            <select id="payment" required>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank">Bank</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="note">Note (Optional)</label>
+            <textarea
+              id="note"
+              placeholder="Lunch at office canteen..."
+            ></textarea>
+          </div>
+
+          <button class="btn-primary" type="submit">Save Expense</button>
+          <button class="btn-secondary" id="resetBtn" type="button">
+            Reset
+          </button>
+        </form>
+
+        <p class="status-line" id="formStatus">No expense selected.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Budget Alerts</h2>
+        <form id="budgetForm">
+          <div class="field">
+            <label for="budgetCategory">Category</label>
+            <select id="budgetCategory"></select>
+          </div>
+          <div class="field">
+            <label for="budgetAmount">Monthly Budget</label>
+            <input
+              type="number"
+              id="budgetAmount"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+          <button class="btn-primary" type="submit">Set Budget</button>
+          <button class="btn-secondary" id="clearBudgetBtn" type="button">
+            Clear Budget
+          </button>
+        </form>
+
+        <div id="budgetList"></div>
+        <div class="alerts" id="alertsBox"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Summary</h2>
+        <div class="summary-grid">
+          <article class="stat">
+            <small>Today</small>
+            <strong id="todaySpend">Rs 0</strong>
+          </article>
+          <article class="stat">
+            <small>This Week</small>
+            <strong id="weekSpend">Rs 0</strong>
+          </article>
+          <article class="stat">
+            <small>This Month</small>
+            <strong id="monthSpend">Rs 0</strong>
+          </article>
+        </div>
+
+        <div class="chart-wrap">
+          <h3 class="section-title">Weekly Category Chart</h3>
+          <canvas id="weeklyChart" height="180"></canvas>
+        </div>
+
+        <div class="chart-wrap">
+          <h3 class="section-title">Monthly Category Chart</h3>
+          <canvas id="monthlyChart" height="180"></canvas>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Expense History</h2>
+
+        <div class="filters">
+          <select id="filterRange">
+            <option value="all">All Time</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+          </select>
+
+          <select id="filterCategory">
+            <option value="all">All Categories</option>
+          </select>
+
+          <input type="date" id="filterDate" />
+        </div>
+
+        <div class="list" id="expenseList"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      import {
+        initializeApp,
+        getApp,
+        getApps,
+      } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        updateDoc,
+        deleteDoc,
+        doc,
+        onSnapshot,
+        setDoc,
+        getDoc,
+        serverTimestamp,
+        query,
+        orderBy,
+      } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+      const categories = [
+        "Food",
+        "Travel",
+        "Shopping",
+        "Bills",
+        "Health",
+        "Entertainment",
+        "Other",
+      ];
+      const colors = [
+        "#1d6f66",
+        "#ff8a3d",
+        "#33658a",
+        "#8ac926",
+        "#bc5090",
+        "#ffa600",
+        "#6b705c",
+      ];
+
+      const els = {
+        expenseForm: document.getElementById("expenseForm"),
+        amount: document.getElementById("amount"),
+        date: document.getElementById("date"),
+        category: document.getElementById("category"),
+        payment: document.getElementById("payment"),
+        note: document.getElementById("note"),
+        resetBtn: document.getElementById("resetBtn"),
+        formStatus: document.getElementById("formStatus"),
+        syncBadge: document.getElementById("syncBadge"),
+        firebaseForm: document.getElementById("firebaseForm"),
+        fbApiKey: document.getElementById("fbApiKey"),
+        fbAuthDomain: document.getElementById("fbAuthDomain"),
+        fbProjectId: document.getElementById("fbProjectId"),
+        fbStorageBucket: document.getElementById("fbStorageBucket"),
+        fbMessagingSenderId: document.getElementById("fbMessagingSenderId"),
+        fbAppId: document.getElementById("fbAppId"),
+        firebaseStatus: document.getElementById("firebaseStatus"),
+        disconnectFirebaseBtn: document.getElementById("disconnectFirebaseBtn"),
+        todaySpend: document.getElementById("todaySpend"),
+        weekSpend: document.getElementById("weekSpend"),
+        monthSpend: document.getElementById("monthSpend"),
+        expenseList: document.getElementById("expenseList"),
+        budgetForm: document.getElementById("budgetForm"),
+        budgetCategory: document.getElementById("budgetCategory"),
+        budgetAmount: document.getElementById("budgetAmount"),
+        clearBudgetBtn: document.getElementById("clearBudgetBtn"),
+        budgetList: document.getElementById("budgetList"),
+        alertsBox: document.getElementById("alertsBox"),
+        filterRange: document.getElementById("filterRange"),
+        filterCategory: document.getElementById("filterCategory"),
+        filterDate: document.getElementById("filterDate"),
+      };
+
+      let weeklyChart;
+      let monthlyChart;
+      let editingId = null;
+      let expenses = [];
+      let budgets = {};
+
+      const FIREBASE_DEFAULT_CONFIG = {
+        apiKey: "PASTE_YOUR_API_KEY",
+        authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+        projectId: "PASTE_YOUR_PROJECT_ID",
+        storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+        messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+        appId: "PASTE_YOUR_APP_ID",
+      };
+
+      const FIREBASE_STORAGE_KEY = "expense_tracker_firebase_config_v1";
+      let firebaseUnsubscribers = [];
+
+      let db = null;
+      els.syncBadge.textContent = "Mode: Local";
+
+      function formatMoney(num) {
+        return new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          maximumFractionDigits: 2,
+        }).format(num || 0);
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function weekStart(date) {
+        const d = new Date(date);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(d.setDate(diff));
+      }
+
+      function inCurrentWeek(isoDate) {
+        const now = new Date();
+        const start = weekStart(now);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 7);
+        const d = new Date(isoDate);
+        return d >= start && d < end;
+      }
+
+      function inCurrentMonth(isoDate) {
+        const d = new Date(isoDate);
+        const now = new Date();
+        return (
+          d.getMonth() === now.getMonth() &&
+          d.getFullYear() === now.getFullYear()
+        );
+      }
+
+      function updateSyncBadge(modeText) {
+        els.syncBadge.textContent = modeText;
+      }
+
+      function isConfigComplete(config) {
+        return Boolean(
+          config &&
+          config.apiKey &&
+          config.authDomain &&
+          config.projectId &&
+          config.storageBucket &&
+          config.messagingSenderId &&
+          config.appId &&
+          !Object.values(config).some((v) => String(v).startsWith("PASTE_")),
+        );
+      }
+
+      function getSavedFirebaseConfig() {
+        return JSON.parse(localStorage.getItem(FIREBASE_STORAGE_KEY) || "null");
+      }
+
+      function saveFirebaseConfig(config) {
+        localStorage.setItem(FIREBASE_STORAGE_KEY, JSON.stringify(config));
+      }
+
+      function clearFirebaseConfig() {
+        localStorage.removeItem(FIREBASE_STORAGE_KEY);
+      }
+
+      function fillFirebaseForm(config) {
+        const clean = (v) =>
+          !v || String(v).startsWith("PASTE_") ? "" : String(v);
+        els.fbApiKey.value = clean(config?.apiKey);
+        els.fbAuthDomain.value = clean(config?.authDomain);
+        els.fbProjectId.value = clean(config?.projectId);
+        els.fbStorageBucket.value = clean(config?.storageBucket);
+        els.fbMessagingSenderId.value = clean(config?.messagingSenderId);
+        els.fbAppId.value = clean(config?.appId);
+      }
+
+      function getFirebaseConfigFromForm() {
+        return {
+          apiKey: els.fbApiKey.value.trim(),
+          authDomain: els.fbAuthDomain.value.trim(),
+          projectId: els.fbProjectId.value.trim(),
+          storageBucket: els.fbStorageBucket.value.trim(),
+          messagingSenderId: els.fbMessagingSenderId.value.trim(),
+          appId: els.fbAppId.value.trim(),
+        };
+      }
+
+      function saveLocal() {
+        localStorage.setItem(
+          "expense_tracker_items_v1",
+          JSON.stringify(expenses),
+        );
+        localStorage.setItem(
+          "expense_tracker_budgets_v1",
+          JSON.stringify(budgets),
+        );
+      }
+
+      function loadLocal() {
+        expenses = JSON.parse(
+          localStorage.getItem("expense_tracker_items_v1") || "[]",
+        );
+        budgets = JSON.parse(
+          localStorage.getItem("expense_tracker_budgets_v1") || "{}",
+        );
+      }
+
+      function filteredExpenses() {
+        return expenses.filter((e) => {
+          const range = els.filterRange.value;
+          const cat = els.filterCategory.value;
+          const pickedDate = els.filterDate.value;
+
+          if (range === "week" && !inCurrentWeek(e.date)) return false;
+          if (range === "month" && !inCurrentMonth(e.date)) return false;
+          if (cat !== "all" && e.category !== cat) return false;
+          if (pickedDate && e.date !== pickedDate) return false;
+          return true;
+        });
+      }
+
+      function renderSummary() {
+        const now = todayISO();
+        const today = expenses
+          .filter((e) => e.date === now)
+          .reduce((a, b) => a + b.amount, 0);
+        const week = expenses
+          .filter((e) => inCurrentWeek(e.date))
+          .reduce((a, b) => a + b.amount, 0);
+        const month = expenses
+          .filter((e) => inCurrentMonth(e.date))
+          .reduce((a, b) => a + b.amount, 0);
+
+        els.todaySpend.textContent = formatMoney(today);
+        els.weekSpend.textContent = formatMoney(week);
+        els.monthSpend.textContent = formatMoney(month);
+      }
+
+      function groupByCategory(list) {
+        const map = Object.fromEntries(categories.map((c) => [c, 0]));
+        list.forEach((e) => {
+          map[e.category] = (map[e.category] || 0) + e.amount;
+        });
+        return map;
+      }
+
+      function drawCharts() {
+        const weekData = groupByCategory(
+          expenses.filter((e) => inCurrentWeek(e.date)),
+        );
+        const monthData = groupByCategory(
+          expenses.filter((e) => inCurrentMonth(e.date)),
+        );
+
+        const labels = categories;
+        const weekVals = labels.map((l) => +(weekData[l] || 0).toFixed(2));
+        const monthVals = labels.map((l) => +(monthData[l] || 0).toFixed(2));
+
+        if (weeklyChart) weeklyChart.destroy();
+        if (monthlyChart) monthlyChart.destroy();
+
+        weeklyChart = new Chart(document.getElementById("weeklyChart"), {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              { label: "Weekly", data: weekVals, backgroundColor: colors },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+
+        monthlyChart = new Chart(document.getElementById("monthlyChart"), {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [
+              { label: "Monthly", data: monthVals, backgroundColor: colors },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+          },
+        });
+      }
+
+      function renderBudgets() {
+        const monthExpenses = expenses.filter((e) => inCurrentMonth(e.date));
+        const spendByCategory = groupByCategory(monthExpenses);
+        els.budgetList.innerHTML = "";
+
+        categories.forEach((cat) => {
+          const budget = Number(budgets[cat] || 0);
+          if (budget <= 0) return;
+
+          const spent = spendByCategory[cat] || 0;
+          const pct = Math.min(100, (spent / budget) * 100);
+          const statusClass =
+            pct >= 100 ? "danger" : pct >= 80 ? "warning" : "";
+
+          const row = document.createElement("div");
+          row.className = "budget-item";
+          row.innerHTML = `
+          <div class="budget-head">
+            <strong>${cat}</strong>
+            <span>${formatMoney(spent)} / ${formatMoney(budget)}</span>
+          </div>
+          <div class="bar ${statusClass}"><span style="width:${pct}%"></span></div>
+        `;
+          els.budgetList.appendChild(row);
+        });
+      }
+
+      function renderAlerts() {
+        const monthExpenses = expenses.filter((e) => inCurrentMonth(e.date));
+        const spendByCategory = groupByCategory(monthExpenses);
+        els.alertsBox.innerHTML = "";
+
+        categories.forEach((cat) => {
+          const budget = Number(budgets[cat] || 0);
+          if (budget <= 0) return;
+
+          const spent = spendByCategory[cat] || 0;
+          const ratio = spent / budget;
+
+          if (ratio >= 1) {
+            const alert = document.createElement("div");
+            alert.className = "alert danger";
+            alert.textContent = `${cat}: Budget exceeded by ${formatMoney(spent - budget)} this month.`;
+            els.alertsBox.appendChild(alert);
+          } else if (ratio >= 0.8) {
+            const alert = document.createElement("div");
+            alert.className = "alert warning";
+            alert.textContent = `${cat}: You used ${Math.round(ratio * 100)}% of monthly budget.`;
+            els.alertsBox.appendChild(alert);
+          }
+        });
+
+        if (!els.alertsBox.children.length) {
+          const alert = document.createElement("div");
+          alert.className = "alert warning";
+          alert.textContent =
+            "No active budget warnings. You are within limits.";
+          els.alertsBox.appendChild(alert);
+        }
+      }
+
+      function renderList() {
+        const list = filteredExpenses().sort((a, b) =>
+          b.date.localeCompare(a.date),
+        );
+        els.expenseList.innerHTML = "";
+
+        if (!list.length) {
+          els.expenseList.innerHTML =
+            "<p class='status-line'>No expenses found for current filter.</p>";
+          return;
+        }
+
+        list.forEach((e) => {
+          const node = document.createElement("article");
+          node.className = "expense";
+          node.innerHTML = `
+          <div>
+            <strong>${e.category} <span class="expense-amt">${formatMoney(e.amount)}</span></strong>
+            <div class="expense-meta">${e.date} | ${e.payment}${e.note ? " | " + e.note : ""}</div>
+          </div>
+          <div class="expense-actions">
+            <button class="btn-secondary" data-action="edit" data-id="${e.id}">Edit</button>
+            <button class="btn-danger" data-action="delete" data-id="${e.id}">Delete</button>
+          </div>
+        `;
+          els.expenseList.appendChild(node);
+        });
+      }
+
+      function renderAll() {
+        renderSummary();
+        drawCharts();
+        renderBudgets();
+        renderAlerts();
+        renderList();
+      }
+
+      function resetForm() {
+        editingId = null;
+        els.expenseForm.reset();
+        els.date.value = todayISO();
+        els.formStatus.textContent = "No expense selected.";
+      }
+
+      function stopFirebaseListeners() {
+        firebaseUnsubscribers.forEach((unsub) => unsub());
+        firebaseUnsubscribers = [];
+      }
+
+      function startLocalMode(statusText = "Running in local mode.") {
+        stopFirebaseListeners();
+        db = null;
+        loadLocal();
+        renderAll();
+        updateSyncBadge("Mode: Local");
+        els.firebaseStatus.textContent = statusText;
+      }
+
+      function attachFirebaseListeners() {
+        stopFirebaseListeners();
+        const q = query(collection(db, "expenses"), orderBy("date", "desc"));
+
+        const unsubExpenses = onSnapshot(q, (snap) => {
+          expenses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderAll();
+        });
+
+        const unsubBudgets = onSnapshot(
+          doc(db, "budgets", "monthly"),
+          (snap) => {
+            budgets = snap.exists() ? snap.data() : {};
+            renderBudgets();
+            renderAlerts();
+          },
+        );
+
+        firebaseUnsubscribers = [unsubExpenses, unsubBudgets];
+      }
+
+      function connectFirebase(config) {
+        if (!isConfigComplete(config)) {
+          throw new Error("Please fill all Firebase fields.");
+        }
+
+        const appName = `expense-tracker-${config.projectId}`;
+        const app = getApps().some((a) => a.name === appName)
+          ? getApp(appName)
+          : initializeApp(config, appName);
+
+        db = getFirestore(app);
+        expenses = [];
+        budgets = {};
+        renderAll();
+        attachFirebaseListeners();
+        updateSyncBadge("Mode: Firebase");
+        els.firebaseStatus.textContent = `Connected to project: ${config.projectId}`;
+      }
+
+      async function saveExpense(payload) {
+        if (db) {
+          if (editingId) {
+            await updateDoc(doc(db, "expenses", editingId), payload);
+          } else {
+            await addDoc(collection(db, "expenses"), {
+              ...payload,
+              createdAt: serverTimestamp(),
+            });
+          }
+          return;
+        }
+
+        if (editingId) {
+          expenses = expenses.map((e) =>
+            e.id === editingId ? { ...e, ...payload } : e,
+          );
+        } else {
+          expenses.push({ ...payload, id: crypto.randomUUID() });
+        }
+        saveLocal();
+        renderAll();
+      }
+
+      async function removeExpense(id) {
+        if (db) {
+          await deleteDoc(doc(db, "expenses", id));
+          return;
+        }
+        expenses = expenses.filter((e) => e.id !== id);
+        saveLocal();
+        renderAll();
+      }
+
+      async function setBudget(category, amount) {
+        if (db) {
+          await setDoc(
+            doc(db, "budgets", "monthly"),
+            {
+              [category]: amount,
+            },
+            { merge: true },
+          );
+          return;
+        }
+        budgets[category] = amount;
+        saveLocal();
+        renderAll();
+      }
+
+      async function clearBudget(category) {
+        if (db) {
+          const snap = await getDoc(doc(db, "budgets", "monthly"));
+          if (snap.exists()) {
+            const next = snap.data();
+            delete next[category];
+            await setDoc(doc(db, "budgets", "monthly"), next);
+          }
+          return;
+        }
+
+        delete budgets[category];
+        saveLocal();
+        renderAll();
+      }
+
+      function wireCategoryDropdowns() {
+        categories.forEach((cat) => {
+          const o1 = document.createElement("option");
+          o1.value = cat;
+          o1.textContent = cat;
+          els.budgetCategory.appendChild(o1);
+
+          const o2 = document.createElement("option");
+          o2.value = cat;
+          o2.textContent = cat;
+          els.filterCategory.appendChild(o2);
+        });
+      }
+
+      function wireEvents() {
+        els.expenseForm.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const amount = Number(els.amount.value);
+          if (!amount || amount <= 0) return;
+
+          const payload = {
+            amount,
+            date: els.date.value,
+            category: els.category.value,
+            payment: els.payment.value,
+            note: els.note.value.trim(),
+          };
+
+          await saveExpense(payload);
+          resetForm();
+        });
+
+        els.resetBtn.addEventListener("click", resetForm);
+
+        els.expenseList.addEventListener("click", async (ev) => {
+          const btn = ev.target.closest("button");
+          if (!btn) return;
+
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const item = expenses.find((e) => e.id === id);
+          if (!item) return;
+
+          if (action === "edit") {
+            editingId = id;
+            els.amount.value = item.amount;
+            els.date.value = item.date;
+            els.category.value = item.category;
+            els.payment.value = item.payment;
+            els.note.value = item.note || "";
+            els.formStatus.textContent = `Editing expense (${item.category} - ${formatMoney(item.amount)}).`;
+            return;
+          }
+
+          if (action === "delete") {
+            await removeExpense(id);
+          }
+        });
+
+        els.budgetForm.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const amount = Number(els.budgetAmount.value);
+          if (amount < 0) return;
+          await setBudget(els.budgetCategory.value, amount);
+          els.budgetAmount.value = "";
+        });
+
+        els.clearBudgetBtn.addEventListener("click", async () => {
+          await clearBudget(els.budgetCategory.value);
+        });
+
+        els.firebaseForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const config = getFirebaseConfigFromForm();
+          try {
+            connectFirebase(config);
+            saveFirebaseConfig(config);
+          } catch (error) {
+            startLocalMode(`Firebase connection failed: ${error.message}`);
+          }
+        });
+
+        els.disconnectFirebaseBtn.addEventListener("click", () => {
+          clearFirebaseConfig();
+          startLocalMode("Firebase config removed. Running in local mode.");
+        });
+
+        [els.filterRange, els.filterCategory, els.filterDate].forEach((el) => {
+          el.addEventListener("change", renderList);
+        });
+      }
+
+      function init() {
+        wireCategoryDropdowns();
+        wireEvents();
+        els.date.value = todayISO();
+        const config = getSavedFirebaseConfig() || FIREBASE_DEFAULT_CONFIG;
+        fillFirebaseForm(config);
+
+        if (isConfigComplete(config)) {
+          try {
+            connectFirebase(config);
+            saveFirebaseConfig(config);
+          } catch (error) {
+            startLocalMode("Firebase init failed. Using local mode.");
+            els.firebaseStatus.textContent = `Firebase init error: ${error.message}`;
+          }
+        } else {
+          startLocalMode("Firebase not connected.");
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>
